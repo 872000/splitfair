@@ -58,7 +58,9 @@ def _parse_name_amount_pairs(text: str) -> list[tuple[str, str]]:
         name, _, value = chunk.partition(":")
         name, value = name.strip(), value.strip()
         if not name or not value:
-            raise ValueError(f"expected 'name:value', got {chunk!r}")
+            raise ValueError(
+                f"expected 'name:value' with a non-empty name and value, got {chunk!r}"
+            )
         pairs.append((name, value))
     if not pairs:
         raise ValueError("no name:value pairs provided")

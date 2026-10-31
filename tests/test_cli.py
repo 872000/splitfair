@@ -95,3 +95,22 @@ def test_text_report_contents():
 def test_unknown_group_errors(db_path, capsys):
     code = main(["--db", db_path, "balances", "Nope"])
     assert code == 1
+
+
+def test_parse_name_amount_pairs_errors():
+    from splitfair.cli import _parse_name_amount_pairs
+
+    assert _parse_name_amount_pairs("Parth:2, Maya:1") == [
+        ("Parth", "2"),
+        ("Maya", "1"),
+    ]
+    assert _parse_name_amount_pairs("Parth:40.00,, Maya:80.00") == [
+        ("Parth", "40.00"),
+        ("Maya", "80.00"),
+    ]
+    with pytest.raises(ValueError, match="non-empty name and value"):
+        _parse_name_amount_pairs("Parth:")
+    with pytest.raises(ValueError, match="expected 'name:value'"):
+        _parse_name_amount_pairs("Parth")
+    with pytest.raises(ValueError, match="no name:value pairs"):
+        _parse_name_amount_pairs("  ,  ")
