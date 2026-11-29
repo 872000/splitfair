@@ -62,6 +62,13 @@ def test_shares_split_rounding_keeps_total():
     assert sum(c for _, c in splits) == 1000
 
 
+def test_shares_split_rejects_nonpositive_weights():
+    with pytest.raises(ValueError, match="share weights must be positive"):
+        split_shares(1000, [(1, -1.0), (2, 2.0)])
+    with pytest.raises(ValueError, match="share weights must be positive"):
+        split_shares(1000, [(1, 0.0), (2, 1.0)])
+
+
 def test_exact_split_must_match_total(conn, roommates):
     group, members = roommates
     ids = _ids(members)

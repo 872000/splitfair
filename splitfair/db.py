@@ -229,9 +229,10 @@ def split_shares(amount_cents: int, shares: list[tuple[int, float]]) -> list[tup
     """Split proportionally to weights; rounding pennies go to largest shares."""
     if not shares:
         raise ValueError("shares split needs at least one member")
+    for _, w in shares:
+        if w <= 0:
+            raise ValueError("share weights must be positive")
     total = sum(w for _, w in shares)
-    if total <= 0:
-        raise ValueError("share weights must be positive")
     exact = [(mid, amount_cents * w / total) for mid, w in shares]
     floored = [(mid, int(x)) for mid, x in exact]
     assigned = sum(c for _, c in floored)
